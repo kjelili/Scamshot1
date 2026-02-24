@@ -1,0 +1,19 @@
+From: test@example.com
+To: user@company.com
+Subject: Test Email with URLs
+Date: Mon, 30 Dec 2024 10:00:00 -0000
+Content-Type: text/html; charset="UTF-8"
+
+<html>
+<body>
+<p>Hello,</p>
+<p>Please visit these links:</p>
+<ul>
+<li><a href="http://linktr.ee/apcyouthevents">Linktree</a></li>
+<li><a href="https://cbxoxcj-zgpl.maillist-manage.com/ua/optout?od=3z416610a16d4235705688aae9456d3458379e5e2c2ce249da5336c267f54b3b90">Unsubscribe</a></li>
+<li><a href="https://azure.microsoft.com">Microsoft Azure</a></li>
+</ul>
+<p>Best regards</p>
+</body>
+</html>
+

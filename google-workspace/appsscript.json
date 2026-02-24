@@ -1,0 +1,30 @@
+{
+  "timeZone": "America/New_York",
+  "dependencies": {
+    "enabledAdvancedServices": [{
+      "userSymbol": "Gmail",
+      "serviceId": "gmail",
+      "version": "v1"
+    }]
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.modify",
+    "https://www.googleapis.com/auth/script.container.ui"
+  ],
+  "gmail": {
+    "name": "ScamShot Email Security",
+    "logoUrl": "https://your-domain.com/add-in/logo.png",
+    "contextualTriggers": [{
+      "unconditional": {}
+    }],
+    "primaryColor": "#3b82f6",
+    "secondaryColor": "#8b5cf6",
+    "openLinkUrlPrefixes": [
+      "https://your-domain.com",
+      "https://www.googleapis.com"
+    ]
+  }
+}

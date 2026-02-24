@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ScamShot Functions</title>
+    
+    <!-- Office JavaScript API -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+</head>
+<body>
+    <script type="text/javascript">
+        // Function file for Office Add-in
+        // This file contains functions that can be called from the manifest
+        
+        Office.onReady((info) => {
+            if (info.host === Office.HostType.Outlook) {
+                console.log('ScamShot Add-in functions loaded');
+            }
+        });
+        
+        // Add any global functions here that need to be available to the add-in
+        // Currently, most functionality is in taskpane.html
+    </script>
+</body>
+</html>

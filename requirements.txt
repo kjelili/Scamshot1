@@ -1,0 +1,54 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+python-dotenv>=1.0.0  # Load .env files
+
+# URL / HTML processing
+httpx>=0.27.0
+beautifulsoup4>=4.12.0
+lxml>=5.2.0
+tldextract>=5.1.0
+dnspython>=2.6.0
+html2text>=2024.2.26
+
+# Security
+slowapi>=0.1.9  # Rate limiting
+python-multipart>=0.0.6  # File uploads
+python-jose[cryptography]>=3.3.0  # JWT tokens
+passlib[bcrypt]>=1.7.4  # Password hashing
+cryptography>=42.0.0  # Encryption
+
+# AI Integration
+openai>=1.12.0  # OpenAI API
+anthropic>=0.18.0  # Anthropic Claude API
+tiktoken>=0.5.2  # Token counting
+
+# Email Format Support
+extract-msg>=0.48.0  # Microsoft Outlook .msg file parsing
+
+# Enhanced Detection
+python-whois>=0.9.4  # WHOIS domain lookup
+Pillow>=10.0.0  # Image processing
+pyzbar>=0.1.9  # QR code detection
+pytesseract>=0.3.10  # OCR for image text extraction
+python-dateutil>=2.8.0  # Date parsing
+geoip2>=4.8.0  # IP geolocation (MaxMind)
+aiofiles>=23.0.0  # Async file operations
+langdetect>=1.0.9  # Language detection
+language-tool-python>=2.7.0  # Grammar checking
+
+# UI
+streamlit>=1.37.0
+jinja2>=3.1.0  # Template engine for standalone web interface
+
+# PDF Report Generation
+reportlab>=4.0.0  # PDF generation
+
+# System Monitoring
+psutil>=5.9.0  # System and process utilities for health checks
+
+# Testing
+pytest>=8.2.0
+pytest-asyncio>=0.21.0
+

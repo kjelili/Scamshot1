@@ -1,0 +1,39 @@
+# ScamShot Docker Compose - Simple Setup
+version: '3.8'
+
+services:
+  scamshot:
+    build: .
+    container_name: scamshot
+    ports:
+      - "8000:8000"
+    environment:
+      - SCAMSHOT_LOG_LEVEL=INFO
+      - SCAMSHOT_LOG_JSON=false
+      # Add your API keys here or use .env file
+      # - SCAMSHOT_OPENAI_API_KEY=your_key
+      # - SCAMSHOT_VIRUSTOTAL_API_KEY=your_key
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env:ro  # Mount .env file if it exists
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Optional: Redis for caching (uncomment if needed)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: scamshot-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   restart: unless-stopped
+  #   command: redis-server --appendonly yes
+
+# volumes:
+#   redis-data:

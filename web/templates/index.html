@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShot • Email Threat Analysis</title>
+    <link rel="stylesheet" href="/static/style.css?v=4.1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Visualization Libraries -->
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        #network-graph-viz, #timeline-viz {
+            width: 100%;
+            height: 400px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+        }
+    </style>
+</head>
+<body role="application" aria-label="ScamShot Email Threat Analysis Application">
+    <a href="#main-content" class="skip-to-main" aria-label="Skip to main content">Skip to main content</a>
+    <div class="app-container" role="main">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <div class="header-content">
+                <h1 class="logo">🛡️ ScamShot</h1>
+                <nav class="nav">
+                    <a href="#analyze" class="nav-link active">Analyze</a>
+                    <a href="#dashboard" class="nav-link">Dashboard</a>
+                    <a href="#hunting" class="nav-link">Threat Hunting</a>
+                    <a href="#compliance" class="nav-link">Compliance</a>
+                    <a href="#history" class="nav-link">History</a>
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </nav>
+                <div class="analysis-counter-section" id="analysis-counter-section">
+                    <div class="counter-label">Total Analyses</div>
+                    <div class="counter-value" id="total-analyses-counter">0</div>
+                </div>
+                <div class="status-indicators" id="status-indicators" style="display: flex; align-items: center; gap: var(--spacing-sm); margin-left: var(--spacing-md);">
+                    <span class="status-indicator online" id="connection-status" title="API Connection">Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content">
+            <!-- Landing Page / Analysis Section -->
+            <section id="analyze" class="section active">
+                <div class="hero-section">
+                    <div class="hero-badge">Enterprise Email Security</div>
+                    <h1 class="hero-title">Protect Yourself and Your Organization from Email Threats</h1>
+                    <p class="hero-subtitle">Advanced AI-powered email analysis with explainable decisions, threat visualization, and automated remediation</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧠</div>
+                        <h3>AI Explainability</h3>
+                        <p>Understand why threats were detected with transparent AI decision-making</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Threat Visualization</h3>
+                        <p>Interactive network graphs and timelines for threat analysis</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔧</div>
+                        <h3>Automated Remediation</h3>
+                        <p>Actionable playbooks with step-by-step remediation guidance</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🌐</div>
+                        <h3>Community Intel</h3>
+                        <p>Privacy-preserving threat sharing with the community network</p>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <h2 class="section-title">📧 Analyze Your Email</h2>
+                    <div class="input-tabs">
+                        <button class="tab-btn active" data-tab="upload">Upload File</button>
+                        <button class="tab-btn" data-tab="paste">Paste Email</button>
+                    </div>
+
+                    <div class="tab-content active" id="upload-tab">
+                        <div class="file-upload-area" id="upload-area">
+                            <input type="file" id="file-input" accept=".eml,.txt,.msg,.mbox,.mboxrd,.mboxcl,.emlx" style="display: none;" multiple>
+                            <div class="upload-placeholder">
+                                <div class="upload-icon">📁</div>
+                                <p>Drag & drop email file(s) here or click to browse</p>
+                                <p class="upload-hint">Supported: .eml, .txt, .msg, .mbox, .emlx (Select multiple files for bulk analysis)</p>
+                            </div>
+                        </div>
+                        <div id="selected-files" class="selected-files" style="display: none;"></div>
+                    </div>
+
+                    <div class="tab-content" id="paste-tab">
+                        <textarea id="email-textarea" placeholder="Paste full email source including headers..." rows="10"></textarea>
+                    </div>
+
+                    <button class="analyze-btn" id="analyze-btn">
+                        <span class="btn-icon">🔍</span>
+                        Analyze Email
+                    </button>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results-section" class="results-section" style="display: none;">
+                    <!-- Results Search & Filters -->
+                    <div id="results-filters" class="results-filters" style="display: none;">
+                        <div class="search-box">
+                            <input type="text" id="results-search" placeholder="🔍 Search results..." class="search-input">
+                            <button id="clear-results-search" class="clear-btn" style="display: none;">✕</button>
+                        </div>
+                        <div class="filter-group">
+                            <select id="results-severity-filter" class="filter-select">
+                                <option value="">All Severities</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                            <select id="results-type-filter" class="filter-select">
+                                <option value="">All Types</option>
+                                <option value="url">URLs</option>
+                                <option value="indicator">Indicators</option>
+                            </select>
+                            <button id="clear-results-filters" class="btn-secondary">
+                                <span class="btn-icon">🗑️</span>
+                                Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Community Threat Feed Widget -->
+                    <div id="community-feed-widget" class="community-feed-widget" style="display: none;">
+                        <div class="feed-header">
+                            <h3>🌐 Community Threat Feed</h3>
+                            <div class="feed-controls">
+                                <label class="auto-share-toggle">
+                                    <input type="checkbox" id="auto-share-toggle" />
+                                    <span>Auto-share threats</span>
+                                </label>
+                                <button class="feed-refresh-btn" id="feed-refresh-btn" title="Refresh feed">🔄</button>
+                            </div>
+                        </div>
+                        <div class="feed-stats" id="feed-stats"></div>
+                        <div class="feed-content" id="feed-content">
+                            <div class="feed-loading">Loading community threats...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section">
+                <div class="dashboard-header">
+                    <h2 class="section-title">📊 Real-Time Dashboard</h2>
+                    <div class="dashboard-controls">
+                        <button class="btn-secondary" id="customize-dashboard" title="Customize Dashboard">
+                            <span class="btn-icon">⚙️</span>
+                            Customize
+                        </button>
+                        <button class="btn-secondary" id="save-dashboard" title="Save Dashboard Layout" style="display: none;">
+                            <span class="btn-icon">💾</span>
+                            Save Layout
+                        </button>
+                        <button class="refresh-btn" id="refresh-dashboard">🔄 Refresh</button>
+                    </div>
+                </div>
+                
+                <div id="dashboard-widgets" class="dashboard-grid" data-editable="false">
+                    <div class="dashboard-card widget" data-widget-id="emails-24h" draggable="true">
+                        <div class="widget-header">
+                            <h3>Last 24 Hours</h3>
+                            <button class="widget-remove" onclick="removeWidget('emails-24h')" title="Remove Widget" style="display: none;">✕</button>
+                        </div>
+                        <div class="metric-value" id="metric-24h">-</div>
+                        <p class="metric-label">Emails Analyzed</p>
+                    </div>
+                    <div class="dashboard-card widget" data-widget-id="threats-detected" draggable="true">
+                        <div class="widget-header">
+                            <h3>Threats Detected</h3>
+                            <button class="widget-remove" onclick="removeWidget('threats-detected')" title="Remove Widget" style="display: none;">✕</button>
+                        </div>
+                        <div class="metric-value" id="metric-threats">-</div>
+                        <p class="metric-label">In Last 24h</p>
+                    </div>
+                    <div class="dashboard-card widget" data-widget-id="threat-rate" draggable="true">
+                        <div class="widget-header">
+                            <h3>Threat Rate</h3>
+                            <button class="widget-remove" onclick="removeWidget('threat-rate')" title="Remove Widget" style="display: none;">✕</button>
+                        </div>
+                        <div class="metric-value" id="metric-rate">-</div>
+                        <p class="metric-label">Percentage</p>
+                    </div>
+                </div>
+                
+                <div id="available-widgets" class="available-widgets" style="display: none;">
+                    <h3>Available Widgets</h3>
+                    <div class="widgets-list">
+                        <div class="widget-option" data-widget-type="recent-threats">
+                            <span class="widget-icon">🚨</span>
+                            <span class="widget-name">Recent Threats</span>
+                            <button class="btn-add-widget" onclick="addWidget('recent-threats')">+ Add</button>
+                        </div>
+                        <div class="widget-option" data-widget-type="risk-distribution">
+                            <span class="widget-icon">📊</span>
+                            <span class="widget-name">Risk Distribution</span>
+                            <button class="btn-add-widget" onclick="addWidget('risk-distribution')">+ Add</button>
+                        </div>
+                        <div class="widget-option" data-widget-type="top-domains">
+                            <span class="widget-icon">🌐</span>
+                            <span class="widget-name">Top Domains</span>
+                            <button class="btn-add-widget" onclick="addWidget('top-domains')">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Threat Hunting Section -->
+            <section id="hunting" class="section">
+                <div class="hunting-header">
+                    <h2 class="section-title">🔍 Threat Hunting</h2>
+                    <p class="section-subtitle">Search for threats using custom queries and IOC matching</p>
+                </div>
+                
+                <div class="hunting-container">
+                    <div class="hunting-sidebar">
+                        <div class="templates-section">
+                            <h3 class="sidebar-title">📋 Query Templates</h3>
+                            <div id="hunting-templates" class="templates-list"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="hunting-main">
+                        <div class="query-builder-card">
+                            <h3 class="card-title">🔨 Build Custom Query</h3>
+                            <div id="query-conditions" class="conditions-container"></div>
+                            <div class="query-actions">
+                                <button class="btn-secondary" id="add-condition">
+                                    <span class="btn-icon">+</span>
+                                    Add Condition
+                                </button>
+                                <button class="btn-primary" id="execute-query">
+                                    <span class="btn-icon">🔍</span>
+                                    Execute Query
+                                </button>
+                                <button class="btn-secondary" id="clear-query" style="display: none;">
+                                    <span class="btn-icon">🗑️</span>
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="query-results" class="query-results-card" style="display: none;">
+                            <div class="results-header">
+                                <h3 class="card-title">📊 Query Results</h3>
+                                <div id="results-count" class="results-count"></div>
+                            </div>
+                            <div id="query-results-content" class="results-content"></div>
+                            <div id="collaboration-panel" class="collaboration-panel" style="display: none;">
+                                <div class="collab-header">
+                                    <h3>💬 Collaboration</h3>
+                                    <button class="close-collab" onclick="toggleCollaboration()" aria-label="Close Collaboration Panel">✕</button>
+                                </div>
+                                <div class="collab-content">
+                                    <div class="share-section">
+                                        <h4>Share Analysis</h4>
+                                        <button class="btn-primary" onclick="shareAnalysis()" aria-label="Generate Share Link">
+                                            <span class="btn-icon">🔗</span>
+                                            Generate Share Link
+                                        </button>
+                                        <div id="share-link" class="share-link" style="display: none;"></div>
+                                    </div>
+                                    <div class="comments-section">
+                                        <h4>Comments & Annotations</h4>
+                                        <div id="comments-list" class="comments-list"></div>
+                                        <div class="comment-input">
+                                            <textarea id="comment-text" placeholder="Add a comment..." rows="3" aria-label="Comment input"></textarea>
+                                            <button class="btn-primary" onclick="addComment()" aria-label="Post Comment">Post Comment</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compliance Section -->
+            <section id="compliance" class="section">
+                <div class="compliance-header">
+                    <h2 class="section-title">📋 Compliance Reports</h2>
+                    <p class="section-subtitle">Generate compliance reports for various frameworks</p>
+                </div>
+                
+                <div class="compliance-container">
+                    <div class="frameworks-grid">
+                        <button class="framework-card" data-framework="gdpr">
+                            <div class="framework-icon">🇪🇺</div>
+                            <h3>GDPR</h3>
+                            <p>General Data Protection Regulation</p>
+                            <span class="framework-badge">EU</span>
+                        </button>
+                        <button class="framework-card" data-framework="soc2">
+                            <div class="framework-icon">🔒</div>
+                            <h3>SOC 2</h3>
+                            <p>Service Organization Control 2</p>
+                            <span class="framework-badge">US</span>
+                        </button>
+                        <button class="framework-card" data-framework="pci_dss">
+                            <div class="framework-icon">💳</div>
+                            <h3>PCI DSS</h3>
+                            <p>Payment Card Industry Data Security</p>
+                            <span class="framework-badge">Global</span>
+                        </button>
+                        <button class="framework-card" data-framework="hipaa">
+                            <div class="framework-icon">🏥</div>
+                            <h3>HIPAA</h3>
+                            <p>Health Insurance Portability Act</p>
+                            <span class="framework-badge">US</span>
+                        </button>
+                    </div>
+                    
+                    <div id="compliance-results" class="compliance-results-container"></div>
+                </div>
+            </section>
+            
+            <!-- History Section -->
+            <section id="history" class="section">
+                <div class="history-header">
+                    <h2 class="section-title">📚 Analysis History</h2>
+                    <p class="section-subtitle">Review and search past email analyses</p>
+                </div>
+                
+                <div class="history-container">
+                    <div class="history-filters">
+                        <div class="search-box">
+                            <input type="text" id="history-search" placeholder="🔍 Search by subject, sender, or recipient..." class="search-input">
+                            <button id="clear-search" class="clear-btn" style="display: none;">✕</button>
+                        </div>
+                        <div class="filter-group">
+                            <select id="risk-filter" class="filter-select">
+                                <option value="">All Risk Bands</option>
+                                <option value="high">High Risk</option>
+                                <option value="medium">Medium Risk</option>
+                                <option value="low">Low Risk</option>
+                            </select>
+                            <select id="verdict-filter" class="filter-select">
+                                <option value="">All Verdicts</option>
+                                <option value="phishing_likely">Phishing</option>
+                                <option value="suspicious">Suspicious</option>
+                                <option value="safe">Safe</option>
+                            </select>
+                            <button id="export-history" class="btn-secondary">
+                                <span class="btn-icon">📥</span>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="history-stats" class="history-stats"></div>
+                    
+                    <div id="history-list" class="history-list">
+                        <div class="loading-state">Loading history...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" role="contentinfo">
+            <p>ScamShot v1.0.0 • Enterprise Email Security</p>
+        </footer>
+        
+        <!-- Quick Actions Toolbar -->
+        <div class="quick-actions" id="quick-actions" style="display: none;">
+            <button class="quick-action-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Scroll to Top" title="Scroll to Top">
+                ↑
+            </button>
+            <button class="quick-action-btn" onclick="showSection('analyze'); document.getElementById('file-input')?.click();" aria-label="New Analysis" title="New Analysis">
+                ➕
+            </button>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v=3.3"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/service-worker.js')
+                    .then((registration) => {
+                        console.log('[Service Worker] Registered:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.warn('[Service Worker] Registration failed:', error);
+                    });
+            });
+        }
+        
+        // Handle PWA install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Could show install button here
+            console.log('[PWA] Install prompt available');
+        });
+        
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed');
+            deferredPrompt = null;
+        });
+    </script>
+
+        <!-- Login Modal (Hidden until monetization) -->
+        <!-- <div id="login-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Sign In</h2>
+                    <button class="modal-close" id="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="username-input">Username</label>
+                            <input type="text" id="username-input" name="username" placeholder="Enter your name" required autocomplete="username">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                    </form>
+                </div>
+            </div>
+        </div> -->
+</body>
+</html>
